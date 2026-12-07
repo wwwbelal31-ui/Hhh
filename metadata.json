@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix ذكي",
+  "description": "مساعد ذكي للتحكم بالهاتف صوتياً بدون لمس وبدون إنترنت للأوامر المحلية، مع دعم الذكاء الاصطناعي عند الاتصال",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

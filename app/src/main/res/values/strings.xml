@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">ذكي</string>
+    <string name="app_subtitle">مساعدك الصوتي المحلي والذكي بدون لمس</string>
+    <string name="nav_assistant">المساعد</string>
+    <string name="nav_commands">الأوامر المحلية</string>
+    <string name="nav_settings">الصلاحيات</string>
+    <string name="status_hands_free_on">الاستماع التلقائي مفعّل • قل «يا ذكي»</string>
+    <string name="status_hands_free_off">الاستماع التلقائي متوقف</string>
+    <string name="status_offline">وضع محلي بدون نت</string>
+    <string name="status_online">متصل • محلي + ذكاء اصطناعي</string>
+    <string name="btn_start_hands_free">تفعيل «يا ذكي» بدون لمس</string>
+    <string name="btn_stop_hands_free">إيقاف الاستماع التلقائي</string>
+    <string name="btn_tap_to_speak">اضغط للتحدث</string>
+    <string name="btn_listening">أستمع إليك الآن…</string>
+    <string name="hint_command_input">اكتب أمراً أو سؤالاً لـ «ذكي»…</string>
+    <string name="cd_send_command">إرسال الأمر</string>
+    <string name="cd_mic_orb">زر الميكروفون للتحدث مع ذكي</string>
+    <string name="cd_hero_banner">خلفية موجات صوتية لمساعد ذكي</string>
+    <string name="notif_channel_name">خدمة مساعد ذكي الصوتي</string>
+    <string name="notif_channel_desc">استماع مستمر لكلمة التنبيه «يا ذكي» للتحكم بالهاتف بدون لمس</string>
+    <string name="notif_listening_title">ذكي يستمع في الخلفية</string>
+    <string name="notif_listening_text">قل «يا ذكي» متبوعاً بأمرك مثل: افتح الواتس أو من المتصل</string>
+    <string name="notif_stop_action">إيقاف</string>
+</resources>

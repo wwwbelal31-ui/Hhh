@@ -1,0 +1,160 @@
+{
+  "entities": {
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Per-user Zaki voice assistant preferences and profile synced to Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional user display name from Google Sign-In."
+        },
+        "wakeWord": {
+          "type": "string",
+          "description": "Custom Arabic wake word phrase (e.g., يا ذكي)."
+        },
+        "autoAnnounceCaller": {
+          "type": "boolean",
+          "description": "Whether Zaki automatically announces incoming callers aloud."
+        },
+        "speakResponses": {
+          "type": "boolean",
+          "description": "Whether Zaki speaks replies aloud via Arabic TTS."
+        },
+        "offlineOnlyMode": {
+          "type": "boolean",
+          "description": "Whether cloud Gemini queries are disabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when settings were first created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "wakeWord",
+        "autoAnnounceCaller",
+        "speakResponses",
+        "offlineOnlyMode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomShortcut": {
+      "title": "CustomShortcut",
+      "description": "User-defined Arabic voice phrase mapped to an installed Android app package.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase user UID."
+        },
+        "triggerPhrase": {
+          "type": "string",
+          "description": "Original Arabic trigger phrase."
+        },
+        "normalizedTrigger": {
+          "type": "string",
+          "description": "Normalized Arabic trigger phrase for fast matching."
+        },
+        "targetPackage": {
+          "type": "string",
+          "description": "Target Android application package name."
+        },
+        "targetAppName": {
+          "type": "string",
+          "description": "Human-readable Android app label."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "triggerPhrase",
+        "normalizedTrigger",
+        "targetPackage",
+        "targetAppName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommandLog": {
+      "title": "CommandLog",
+      "description": "Voice or text command history entry executed locally or via Gemini.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase user UID."
+        },
+        "userQuery": {
+          "type": "string",
+          "description": "User command or question."
+        },
+        "assistantReply": {
+          "type": "string",
+          "description": "Zaki assistant response."
+        },
+        "offlineLocal": {
+          "type": "boolean",
+          "description": "True if handled offline locally; false if answered by Gemini."
+        },
+        "actionCategory": {
+          "type": "string",
+          "description": "Command category label in Arabic."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of execution (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "userQuery",
+        "assistantReply",
+        "offlineLocal",
+        "actionCategory",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserSettings"
+      },
+      "description": "Stores each user's synced Zaki voice preferences."
+    },
+    "/users/{userId}/shortcuts/{shortcutId}": {
+      "schema": {
+        "$ref": "#/entities/CustomShortcut"
+      },
+      "description": "Stores each user's custom voice-to-app shortcuts."
+    },
+    "/users/{userId}/command_logs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/CommandLog"
+      },
+      "description": "Stores each user's command history logs."
+    }
+  }
+}

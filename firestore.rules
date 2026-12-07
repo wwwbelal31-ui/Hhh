@@ -1,0 +1,140 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserSettings(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 80)) &&
+             data.wakeWord is string && data.wakeWord.size() >= 1 && data.wakeWord.size() <= 40 &&
+             data.autoAnnounceCaller is bool &&
+             data.speakResponses is bool &&
+             data.offlineOnlyMode is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidShortcut(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.triggerPhrase is string && data.triggerPhrase.size() >= 1 && data.triggerPhrase.size() <= 80 &&
+             data.normalizedTrigger is string && data.normalizedTrigger.size() >= 1 && data.normalizedTrigger.size() <= 80 &&
+             data.targetPackage is string && data.targetPackage.size() >= 1 && data.targetPackage.size() <= 200 &&
+             data.targetAppName is string && data.targetAppName.size() >= 1 && data.targetAppName.size() <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCommandLog(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.userQuery is string && data.userQuery.size() >= 1 && data.userQuery.size() <= 500 &&
+             data.assistantReply is string && data.assistantReply.size() >= 1 && data.assistantReply.size() <= 4000 &&
+             data.offlineLocal is bool &&
+             data.actionCategory is string && data.actionCategory.size() >= 1 && data.actionCategory.size() <= 60 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'wakeWord', 'autoAnnounceCaller',
+                         'speakResponses', 'offlineOnlyMode', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'wakeWord', 'autoAnnounceCaller',
+                         'speakResponses', 'offlineOnlyMode', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserSettings(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserSettings(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'wakeWord', 'autoAnnounceCaller',
+                         'speakResponses', 'offlineOnlyMode', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /shortcuts/{shortcutId} {
+        allow get: if isOwner(userId) && isValidId(shortcutId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(shortcutId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'triggerPhrase', 'normalizedTrigger',
+                           'targetPackage', 'targetAppName', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'triggerPhrase', 'normalizedTrigger',
+                           'targetPackage', 'targetAppName', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidShortcut(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(shortcutId) &&
+                         isValidShortcut(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'triggerPhrase', 'normalizedTrigger',
+                           'targetPackage', 'targetAppName', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(shortcutId);
+      }
+
+      match /command_logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'userQuery', 'assistantReply',
+                           'offlineLocal', 'actionCategory', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'userQuery', 'assistantReply',
+                           'offlineLocal', 'actionCategory', 'createdAt'
+                         ]) &&
+                         isValidCommandLog(incoming(), userId);
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+    }
+  }
+}
